@@ -2,6 +2,7 @@
   "name": "wayfare",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "generate:apiKey": "openui generate-api-key",
     "generate": "openui generate src/lib/library.ts --spec --out src/generated/spec.json",

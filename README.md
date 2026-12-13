@@ -132,6 +132,10 @@ docs/screenshots/           Images used in this README
 - Trips are saved per browser (localStorage). There are no accounts and nothing is stored on a server.
 - Current weather is only looked up when the trip starts within two weeks.
 
+## License
+
+[MIT](LICENSE)
+
 ## Credits
 
 Built with [OpenUI](https://www.openui.com), [Next.js](https://nextjs.org) and React. Display type: Anton. Body type: Inter.
