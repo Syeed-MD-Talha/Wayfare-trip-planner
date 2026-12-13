@@ -16,6 +16,7 @@ import {
   useStateField,
   useTriggerAction,
 } from "@openuidev/react-lang";
+import { useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { z } from "zod/v4";
 
@@ -209,6 +210,7 @@ export const BudgetSummary = defineComponent({
     "The whole Budget section, computed from $days: planned total vs budget with an over/under badge, spend by kind (donut), spend per day (bars) and a budget slider. Never compute these yourself.",
   component: function BudgetSummaryView({ props, renderNode, statementId }) {
     const field = useStateField(statementId || "wayfare-budget", props.budget);
+    const startBudget = useRef(0);
     const trigger = useTriggerAction();
     const streaming = useIsStreaming();
     const budget = num(field.value);
@@ -241,11 +243,17 @@ export const BudgetSummary = defineComponent({
       Spend: (Array.isArray(d.items) ? d.items : []).reduce((s, it) => s + num(it.cost), 0),
     }));
 
-    const sliderMax = Math.max(budget * 2, total * 1.5, 100);
-    const step = Math.max(1, Math.pow(10, Math.floor(Math.log10(sliderMax)) - 2));
+    // The slider's range must NOT depend on the value being dragged (it used to be 2 x the current
+    // budget, so dragging right doubled the maximum every time). Fix it from the budget the trip
+    // started with and the planned total.
+    if (!startBudget.current && budget > 0) startBudget.current = budget;
+    const rawMax = Math.max(startBudget.current * 2, total * 2, budget, 100);
+    const step = Math.max(1, Math.pow(10, Math.floor(Math.log10(rawMax)) - 2));
+    const sliderMax = Math.ceil(rawMax / step) * step; // a whole number of steps, so the thumb can reach the end
     const unit = (() => {
-      const sample = money(0, currency);
-      return /^[^\d\s]+/.exec(sample)?.[0] ?? "";
+      const raw = /^[^\d\s]+/.exec(money(0, currency))?.[0] ?? "";
+      // The slider puts only $ € £ ¥ ₹ in front of the number; anything else (BDT, ৳...) follows it.
+      return /^[$€£¥₹]$/.test(raw) ? raw : raw ? ` ${raw}` : "";
     })();
 
     const header = (
@@ -263,6 +271,15 @@ export const BudgetSummary = defineComponent({
         </span>
       </div>
     );
+    // Nothing to add up yet (the answer is still streaming in): show a quiet placeholder, not "$0".
+    if (items.length === 0) {
+      return (
+        <section className="wf-budget" aria-label="Budget">
+          <h3 className="wf-section-title">Budget</h3>
+          <span className="wf-label">Adding it up…</span>
+        </section>
+      ) as ReactNode;
+    }
     const maxDay = Math.max(1, ...perDay.map((d) => d.Spend));
     const bars =
       perDay.length > 1 ? (
@@ -306,7 +323,12 @@ export const BudgetSummary = defineComponent({
       ) : null;
 
     return (
-      <section className="wf-budget" aria-label="Budget">
+      <section
+        className="wf-budget"
+        aria-label="Budget"
+        // How far the budget slider is filled, for the track's orange fill (see globals.css).
+        style={{ "--wf-pct": `${Math.max(0, Math.min(100, (budget / Math.max(1, Math.round(sliderMax))) * 100)).toFixed(1)}%` } as CSSProperties}
+      >
         <h3 className="wf-section-title">Budget</h3>
         {header}
         {missingNights.length && !streaming ? (
@@ -551,8 +573,12 @@ export const TripHero = defineComponent({
     "The trip's header, drawn as a boarding pass: destination, subtitle, fact chips and one line about the plan, with landscape art for the scene.",
   component: function TripHeroView({ props }) {
     const place = String(props.place ?? "");
+    const streaming = useIsStreaming();
+    // While the answer streams, the scene argument may not have arrived yet. Picking a fallback
+    // scene now would flash the wrong landscape (e.g. a forest for a beach), so stay neutral.
+    const waitingForScene = streaming && !props.scene;
     const scene = sceneOf(props.scene, place);
-    const [a, b, c] = SCENE_COLORS[scene];
+    const [a, b, c] = waitingForScene ? (["#e6d9c2", "#f4ead8", "#fff4e2"] as [string, string, string]) : SCENE_COLORS[scene];
     const tags = Array.isArray(props.tags) ? props.tags.map(String).filter(Boolean) : [];
     const subtitle = props.subtitle ? String(props.subtitle) : "";
     const days = /(\d+)\s*(?:day|night)/i.exec(`${subtitle} ${tags.join(" ")}`)?.[1] ?? (/weekend/i.test(subtitle) ? "2" : null);
@@ -579,7 +605,7 @@ export const TripHero = defineComponent({
           </div>
           <div className="wf-pass__stub">
             <div className="wf-pass__art">
-              <SceneArt scene={scene} />
+              {waitingForScene ? null : <SceneArt scene={scene} />}
             </div>
             {days ? (
               <div className="wf-pass__days">

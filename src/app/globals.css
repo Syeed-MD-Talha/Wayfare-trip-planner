@@ -901,8 +901,56 @@ body {
 .wf-bars {
   margin-bottom: 22px;
 }
+/* Budget slider: an outlined track with an orange fill up to the budget, and a chunky thumb. */
 .wf-budget input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 30px;
+  margin: 6px 0;
+  background: transparent;
+  cursor: pointer;
   accent-color: var(--wf-orange);
+}
+.wf-budget input[type="range"]::-webkit-slider-runnable-track {
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--wf-orange) 0 var(--wf-pct, 50%), var(--wf-card-2, #fff9ef) var(--wf-pct, 50%) 100%);
+  box-shadow: 0 0 0 2.5px var(--wf-ink);
+}
+.wf-budget input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 30px;
+  height: 30px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--wf-yellow);
+  border: 3px solid var(--wf-ink);
+  box-shadow: 2px 2px 0 var(--wf-shade);
+}
+.wf-budget input[type="range"]::-moz-range-track {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--wf-card-2, #fff9ef);
+  box-shadow: 0 0 0 2.5px var(--wf-ink);
+}
+.wf-budget input[type="range"]::-moz-range-progress {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--wf-orange);
+}
+.wf-budget input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--wf-yellow);
+  border: 3px solid var(--wf-ink);
+  box-shadow: 2px 2px 0 var(--wf-shade);
+}
+.wf-budget input[type="range"]:focus-visible {
+  outline: 3px solid var(--wf-blue);
+  outline-offset: 4px;
+  border-radius: 999px;
 }
 .wf-warn {
   display: flex;
