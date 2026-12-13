@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="wf-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC857"/>
+      <stop offset="0.62" stop-color="#FF8A5B"/>
+      <stop offset="1" stop-color="#F0625A"/>
+    </linearGradient>
+    <linearGradient id="wf-hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1FB394"/>
+      <stop offset="1" stop-color="#0E7C66"/>
+    </linearGradient>
+    <clipPath id="wf-clip">
+      <rect width="64" height="64" rx="17"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#wf-clip)">
+    <rect width="64" height="64" fill="url(#wf-sky)"/>
+    <circle cx="41" cy="27" r="10" fill="#FFF3D1"/>
+    <path d="M0 38 C12 31 22 32 32 37 C42 42 53 41 64 34 V64 H0Z" fill="#2CC5A0" opacity="0.9"/>
+    <path d="M0 47 C14 40 28 42 40 48 C50 53 58 52 64 49 V64 H0Z" fill="url(#wf-hill)"/>
+    <path d="M17 64 C22 57 33 56 33 51 C33 46.5 39 44.5 44 43" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+</svg>
